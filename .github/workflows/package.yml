@@ -135,9 +135,9 @@ jobs:
           path.write_text(script.replace(old, new))
           PY
           bash device/drivers/Ath12kWifi/tools/fetch-sources.sh
-      - name: extract verified Video firmware
+      - name: extract verified device firmware
         working-directory: device
-        run: python3 scripts/extract-files.py --section Video
+        run: python3 scripts/extract-files.py
       - name: package
         working-directory: device
         env:
