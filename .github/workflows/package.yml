@@ -128,13 +128,16 @@ jobs:
           import pathlib
           path = pathlib.Path("device/drivers/Ath12kWifi/tools/fetch-sources.py")
           script = path.read_text()
-          old = '    revision = git(directory, "rev-parse", "HEAD")\n    if revision != source["commit"]:\n        raise SystemExit'
-          new = '    revision = git(directory, "rev-parse", "HEAD")\n    if revision != source["commit"]:\n        git(directory, "fetch", "--depth", "100", "origin", source["ref"])\n        git(directory, "fetch", "--depth", "1", "origin", source["commit"])\n        git(directory, "checkout", "--detach", source["commit"])\n        revision = git(directory, "rev-parse", "HEAD")\n    if revision != source["commit"]:\n        raise SystemExit'
+          old = '        revision = git(directory, "rev-parse", "HEAD")\n        if revision != source["commit"]:\n            raise SystemExit'
+          new = '        revision = git(directory, "rev-parse", "HEAD")\n        if revision != source["commit"]:\n            git(directory, "fetch", "--depth", "100", "origin", source["ref"])\n            git(directory, "checkout", "--detach", source["commit"])\n            revision = git(directory, "rev-parse", "HEAD")\n        if revision != source["commit"]:\n            raise SystemExit'
           if script.count(old) != 1:
               raise SystemExit("Expected one locked-revision guard in fetch-sources.py")
           path.write_text(script.replace(old, new))
           PY
           bash device/drivers/Ath12kWifi/tools/fetch-sources.sh
+      - name: extract verified Video firmware
+        working-directory: device
+        run: python3 scripts/extract-files.py --section Video
       - name: package
         working-directory: device
         env:
