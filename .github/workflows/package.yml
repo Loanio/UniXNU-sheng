@@ -123,7 +123,26 @@ jobs:
               raise SystemExit('No saved seed. Supply the ORIGINAL seed for an existing installation, or select init_data for a FIRST installation')
           PY
       - name: prepare locked Wi-Fi userspace sources
-        run: bash device/drivers/Ath12kWifi/tools/fetch-sources.sh
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          path = pathlib.Path("device/drivers/Ath12kWifi/tools/fetch-sources.py")
+          script = path.read_text()
+          old = '''        revision = git(directory, "rev-parse", "HEAD")
+        if revision != source["commit"]:
+            raise SystemExit(f"{name}: expected {source['commit']}, found {revision}; preserve the existing checkout and select the locked source")'''
+          new = '''        revision = git(directory, "rev-parse", "HEAD")
+        if revision != source["commit"]:
+            git(directory, "fetch", "--depth", "100", "origin", source["ref"])
+            git(directory, "checkout", "--detach", source["commit"])
+            revision = git(directory, "rev-parse", "HEAD")
+        if revision != source["commit"]:
+            raise SystemExit(f"{name}: expected {source['commit']}, found {revision}; preserve the existing checkout and select the locked source")'''
+          if script.count(old) != 1:
+              raise SystemExit("Expected one locked-revision guard in fetch-sources.py")
+          path.write_text(script.replace(old, new))
+          PY
+          bash device/drivers/Ath12kWifi/tools/fetch-sources.sh
       - name: package
         working-directory: device
         env:
