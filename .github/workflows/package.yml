@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: UniXNU/UniXNU
-          ref: 47657585ad2b357de7d544e7bd94057d0cef6c13 # merged UniXNU #332 GPU/memory/display fixes and docs
+          ref: 0ae5817064e64896e2bdb1b73ec5bbce6d7d68ff # official UniXNU main with arm64-ui-critical-tg-ageout for sheng-edge-prime-cpu
           path: UniXNU
           submodules: recursive
       - uses: actions/checkout@v4
