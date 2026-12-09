@@ -151,6 +151,17 @@ jobs:
             args+=(--init-data)
           fi
           scripts/package.sh "${args[@]}"
+      - name: runtime diagnostics
+        if: failure() && inputs.os == '27'
+        run: |
+          log=UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/logs/runtime.log
+          if [ -f "$log" ]; then
+            echo '--- runtime.log (last 160 lines) ---'
+            tail -n 160 "$log"
+          else
+            echo "runtime log not found: $log"
+            find UniXNU/out/sheng -name runtime.log -print
+          fi
       - uses: actions/cache/save@v4
         if: always() && inputs.os == '27' && steps.data-cache.outputs.cache-hit != 'true' && hashFiles('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr') != ''
         with:
