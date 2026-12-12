@@ -1613,3 +1613,8 @@ next_action = ["Implement and validate partition mapping against upstream abstra
 kind = "source"
 reference = "scripts/triboot.py"
 result = "Adds a capacity-only CLI plan and arithmetic assertions; device probing and GPT mutation are not implemented."
+
+[[area.evidence]]
+kind = "source"
+reference = ".github/workflows/package.yml"
+result = "The iPadOS 27 workflow extends the fail-closed Rust PAC classifier for verified outlined leaf tail calls through x18-x28. The captured NativeAdrenoMetal symbol _OUTLINED_FUNCTION_38 is 12 bytes: it writes x8 and x0, then branches through x23; x23 is unchanged within that complete symbol. The rewrite routes that inter-procedural tail call through the PAC trampoline. x29/x30 remain excluded."
