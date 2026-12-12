@@ -177,7 +177,7 @@ jobs:
           diag.mkdir(exist_ok=True)
           if log.is_file():
               shutil.copy2(log, diag / "runtime.log")
-          match = re.search(r"unclassified br x(\d+) at (0x[0-9a-f]+) in ([^ ]+) \[(0x[0-9a-f]+)\.\.(0x[0-9a-f]+)\)", log.read_text(errors="replace"))
+              match = re.search(r"unclassified br x(\d+) at (0x[0-9a-f]+) in ([^ ]+) \[(0x[0-9a-f]+)\.\.(0x[0-9a-f]+)\)", log.read_text(errors="replace"))
           else:
               match = None
           candidates = list(root.rglob("NativeAdrenoMetal"))
