@@ -166,6 +166,46 @@ jobs:
             echo "runtime log not found: $log"
             find UniXNU/out/sheng -name runtime.log -print
           fi
+      - name: Capture PAC rewrite diagnostics
+        if: failure() && (github.event_name == 'push' || inputs.os == '27')
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, shutil, subprocess
+          root = pathlib.Path("UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27")
+          log = root / "logs/runtime.log"
+          diag = pathlib.Path("pac-diagnostics")
+          diag.mkdir(exist_ok=True)
+          if log.is_file():
+              shutil.copy2(log, diag / "runtime.log")
+              match = re.search(r"unclassified br x(\\d+) at (0x[0-9a-f]+) in ([^ ]+) \\[(0x[0-9a-f]+)\\.\\.(0x[0-9a-f]+)\\)", log.read_text(errors="replace"))
+          else:
+              match = None
+          candidates = list(root.rglob("NativeAdrenoMetal"))
+          maps = list(root.rglob("NativeAdrenoMetal.map"))
+          if candidates:
+              binary = candidates[0]
+              shutil.copy2(binary, diag / "NativeAdrenoMetal")
+              if match:
+                  start = max(0, int(match.group(4), 16) - 32)
+                  end = int(match.group(5), 16) + 32
+                  result = subprocess.run(["llvm-objdump", "-d", f"--start-address={start}", f"--stop-address={end}", str(binary)], text=True, capture_output=True)
+                  (diag / "offending-range.disasm.txt").write_text(result.stdout + result.stderr)
+          if maps:
+              shutil.copy2(maps[0], diag / "NativeAdrenoMetal.map")
+          if match:
+              (diag / "offending-branch.txt").write_text(
+                  f"register=x{match.group(1)} pc={match.group(2)} symbol={match.group(3)} "
+                  f"symbol_start={match.group(4)} symbol_end={match.group(5)}\\n")
+          else:
+              print("PAC rejection signature was absent from runtime.log")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always() && failure() && (github.event_name == 'push' || inputs.os == '27')
+        with:
+          name: pac-rewrite-diagnostics
+          path: pac-diagnostics/
+          retention-days: 1
+          if-no-files-found: warn
       - uses: actions/cache/save@v4
         if: always() && (github.event_name == 'push' || inputs.os == '27') && steps.data-cache.outputs.cache-hit != 'true' && hashFiles('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr') != ''
         with:
