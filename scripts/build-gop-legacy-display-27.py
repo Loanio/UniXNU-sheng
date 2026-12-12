@@ -535,7 +535,14 @@ for stem, extra in [('CpuFreqProbe', ()), ('ThermalProbe', ()), ('BoardClock', (
                     # GPU power, GMU and the Metal accelerator publication (gpu-power, gpu-metal), as on iPadOS 17.
                     ('GpuPowerProbe', tuple(x for d in ('drivers/Adreno740', 'kits/ArmSmmu4K', 'kits/AdrenoFirmware', 'kits/AdrenoPM4',
                                                         'kits/Sm8550Platform') for x in ('-I', str(ROOT / d))))]:
-    compile_cpp(KITS / (stem + '.cpp'), board_dir / (stem + '.o'), extra)
+    source = KITS / (stem + '.cpp')
+    if stem == 'KeyboardProbe' and not MACOS:
+        text = source.read_text()
+        guard = '#if defined(XNU_TARGET_OS_OSX) && XNU_TARGET_OS_OSX'
+        guarded = '#if defined(XNU_TARGET_OS_OSX) && XNU_TARGET_OS_OSX && defined(__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__)'
+        require(text.count(guard) == 1, 'KeyboardProbe macOS constant-section guard')
+        source.write_text(text.replace(guard, guarded))
+    compile_cpp(source, board_dir / (stem + '.o'), extra)
     board_objects.append(board_dir / (stem + '.o'))
 for stem, extra in [('WifiNet', ('-I', str(WIFI / 'include'))), ('AppleARMBacklight', ()), ('ShengBattery', ()), ('ShengAudioService', ()), ('ThermalLevel', ())]:
     compile_cpp(KITS / (stem + '.cpp'), board_dir / (stem + '.o'), extra)
