@@ -138,6 +138,12 @@ kind = "source"
 reference = ".github/workflows/package.yml"
 result = "Adds a triboot-sheng push trigger for the iPadOS 27 package workflow, reuses the configured device secret and preserves the Data seed through the existing per-seed cache."
 
+
+[[area.evidence]]
+kind = "source"
+reference = ".github/workflows/package.yml"
+result = "On failed iPadOS 27 runs, preserves the PAC runtime log, linked Mach-O, map file and the rejected branch's disassembly as a one-day diagnostic artifact."
+
 [[area]]
 id = "firmware"
 status = "implemented"
