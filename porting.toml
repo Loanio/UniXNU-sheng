@@ -1618,3 +1618,21 @@ result = "Adds a capacity-only CLI plan and arithmetic assertions; device probin
 kind = "source"
 reference = ".github/workflows/package.yml"
 result = "The iPadOS 27 workflow extends the fail-closed Rust PAC classifier for verified outlined leaf tail calls through x18-x28. The captured NativeAdrenoMetal symbol _OUTLINED_FUNCTION_38 is 12 bytes: it writes x8 and x0, then branches through x23; x23 is unchanged within that complete symbol. The rewrite routes that inter-procedural tail call through the PAC trampoline. x29/x30 remain excluded."
+
+[[area]]
+id = "startup-panic-record"
+status = "planned"
+components = []
+paths = ["patches/xnu-12377/sheng-startup-failure-log.patch"]
+inputs = ["The selected XNU 12377 source and startup checkpoint patches."]
+configuration = ["Panic records are emitted from the kernel panic path through boot_log_panic_record."]
+procedure = ["Run the iPadOS 27 package workflow and inspect the resulting kernel and panic diagnostics."]
+findings = ["The patch keeps panic record logging in osfmk/kern/debug.c while the boot-stage trace is supplied by the headless startup checkpoint patch."]
+completion = ["The patch has a focused panic record change for the current startup flow."]
+limits = ["The focused patch application is pending a full cloud packaging run."]
+next_action = ["Build iPadOS 27 and review the resulting diagnostics."]
+
+[[area.evidence]]
+kind = "source"
+reference = "patches/xnu-12377/sheng-startup-failure-log.patch"
+result = "Keeps the boot panic record hook in osfmk/kern/debug.c."
