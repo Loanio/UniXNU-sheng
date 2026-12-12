@@ -1579,3 +1579,8 @@ findings = ["The CLI reports a 364 GiB HyperOS remainder and hardware_tested=fal
 completion = ["Capacity arithmetic checks pass on a host interpreter."]
 limits = ["Partition discovery, block-device safety, OS volume construction, UEFI selection, OTA signing and device deployment remain planned."]
 next_action = ["Implement and validate partition mapping against upstream abstractions and virtual block devices."]
+
+[[area.evidence]]
+kind = "source"
+reference = "scripts/triboot.py"
+result = "Adds a capacity-only CLI plan and arithmetic assertions; device probing and GPT mutation are not implemented."
