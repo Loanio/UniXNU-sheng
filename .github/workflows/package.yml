@@ -139,6 +139,19 @@ jobs:
           path.write_text(script.replace(old, new))
           PY
           bash device/drivers/Ath12kWifi/tools/fetch-sources.sh
+      - name: Extend verified Rust PAC tail-call registers
+        working-directory: UniXNU
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          path = pathlib.Path("scripts/rust-pac-rewrite.py")
+          script = path.read_text()
+          old = "if 'OUTLINED_FUNCTION_' in sym_name and 0 <= tracked <= 17:"
+          new = "# Outlined Rust leaf tail calls may keep their target in callee-saved x18-x28.\n        if 'OUTLINED_FUNCTION_' in sym_name and 0 <= tracked <= 28:"
+          if script.count(old) != 1:
+              raise SystemExit("Expected exactly one bounded outlined-tail-call classifier")
+          path.write_text(script.replace(old, new))
+          PY
       - name: extract verified device firmware
         working-directory: device
         run: python3 scripts/extract-files.py
