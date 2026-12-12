@@ -225,7 +225,7 @@ jobs:
         if: failure() && (github.event_name == 'push' || inputs.os == '27')
         run: |
           mkdir -p package-diagnostics
-          find UniXNU/out/sheng -path '*/logs/archive-*-build-gop-legacy-display-27.log' -type f -exec cp {} package-diagnostics/ \\;
+          find UniXNU/out/sheng -path '*/logs/archive-*-build-gop-legacy-display-27.log' -type f -exec cp {} package-diagnostics/ \;
       - uses: actions/upload-artifact@v4
         if: failure() && (github.event_name == 'push' || inputs.os == '27')
         with:
