@@ -1565,3 +1565,17 @@ reference = "https://github.com/UniXNU/UniXNU-sheng/commit/9a2ef561f225a440695f4
 revision = "9a2ef561f225a440695f4304f608b62f90f208a3"
 command = "video-probe video-probe.mp4 --require-hardware; video-probe video-probe-10bit.mp4 --require-hardware; python3 scripts/compare-video-probe.py FIXTURE VIDEO_LOG --sample INDEX"
 result = "On Apple M1 Pro, hardware decoding returns all 120 8-bit frames and all 12 3840x2160 10-bit frames without drops. Explicit NV12 and P010 outputs match FFmpeg at all 1880 and 1920 sampled components respectively."
+
+
+[[area]]
+id = "triboot"
+status = "planned"
+components = []
+paths = ["scripts/triboot.py"]
+inputs = ["Offline capacity plan for 1 TiB storage with 400 GiB macOS and 260 GiB iPadOS; device identifiers pending inspection."]
+configuration = ["The CLI calculates capacity only; it does not produce device GPT identifiers or LBAs."]
+procedure = ["Run python3 scripts/triboot.py plan.", "Run python3 scripts/triboot.py test."]
+findings = ["The CLI reports a 364 GiB HyperOS remainder and hardware_tested=false."]
+completion = ["Capacity arithmetic checks pass on a host interpreter."]
+limits = ["Partition discovery, block-device safety, OS volume construction, UEFI selection, OTA signing and device deployment remain planned."]
+next_action = ["Implement and validate partition mapping against upstream abstractions and virtual block devices."]
