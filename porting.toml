@@ -121,6 +121,12 @@ revision = "f08e5c5e1449ecc0730a335e66978c52732f451b"
 command = "gh workflow run macos-lab.yml --ref fix/ci-cache-publish-after-build --field core_ref=0000000000000000000000000000000000000000 --field root_storage=false"
 result = "The deliberate unavailable-core workflow run was accepted and failed during checkout. Build-input and kernel-record cache saves both reported skipped under the successful-image publication condition."
 
+
+[[area.evidence]]
+kind = "source"
+reference = ".github/workflows/triboot-host.yml"
+result = "Runs the triboot CLI compilation, capacity arithmetic checks and plan emission on GitHub Actions for triboot-sheng changes."
+
 [[area]]
 id = "firmware"
 status = "implemented"
