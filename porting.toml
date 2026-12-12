@@ -144,6 +144,12 @@ kind = "source"
 reference = ".github/workflows/package.yml"
 result = "On failed iPadOS 27 runs, preserves the PAC runtime log, linked Mach-O, map file and the rejected branch's disassembly as a one-day diagnostic artifact."
 
+
+[[area.evidence]]
+kind = "source"
+reference = ".github/workflows/package.yml"
+result = "Collects the PAC rejection's runtime log, relevant linked Mach-O range, and linker map into a short-lived Actions diagnostic artifact."
+
 [[area]]
 id = "firmware"
 status = "implemented"
