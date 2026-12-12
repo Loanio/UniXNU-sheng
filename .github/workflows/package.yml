@@ -193,9 +193,7 @@ jobs:
           if maps:
               shutil.copy2(maps[0], diag / "NativeAdrenoMetal.map")
           if match:
-              (diag / "offending-branch.txt").write_text(
-                  f"symbol_start={match.group(4)} symbol_end={match.group(5)}\n")
-                  f"symbol_start={match.group(4)} symbol_end={match.group(5)}\\n")
+              print("PAC branch:", match.groups())
           else:
               print("PAC rejection signature was absent from runtime.log")
           PY
