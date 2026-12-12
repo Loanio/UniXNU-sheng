@@ -127,6 +127,17 @@ kind = "source"
 reference = ".github/workflows/triboot-host.yml"
 result = "Runs the triboot CLI compilation, capacity arithmetic checks and plan emission on GitHub Actions for triboot-sheng changes."
 
+
+[[area.evidence]]
+kind = "source"
+reference = ".github/workflows/macos-lab.yml"
+result = "Adds a triboot-sheng push trigger for the macOS image and root-storage workflow and fetches exact pinned Wi-Fi dependency revisions before preparation."
+
+[[area.evidence]]
+kind = "source"
+reference = ".github/workflows/package.yml"
+result = "Adds a triboot-sheng push trigger for the iPadOS 27 package workflow, reuses the configured device secret and preserves the Data seed through the existing per-seed cache."
+
 [[area]]
 id = "firmware"
 status = "implemented"
