@@ -7,6 +7,7 @@ name: package
 # The PAC step keeps outlined Rust tail-call classification bounded to x0-x28.
 # The selected startup patch retains the panic record hook in debug.c.
 # The board stages QcomGeniSpi for the owned touch transport build.
+# The GOP archive builder scopes the KeyboardProbe constant section to the macOS SDK target.
 
 on:
   push:
