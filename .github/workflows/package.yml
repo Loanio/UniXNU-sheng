@@ -6,6 +6,10 @@ name: package
 # artifacts belong to one device alone: download them, then delete the run.
 
 on:
+  push:
+    branches: [triboot-sheng]
+    paths:
+      - ".github/workflows/package.yml"
   workflow_dispatch:
     inputs:
       os:
@@ -91,20 +95,20 @@ jobs:
           PY
       - uses: actions/cache/restore@v4
         id: data-cache
-        if: inputs.os == '27'
+        if: ${{ github.event_name == 'push' || inputs.os == '27' }}
         with:
           path: |
             UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr
             UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/inputs.json
-          key: ${{ steps.seed-key.outputs.key }}-${{ inputs.os }}
+          key: ${{ steps.seed-key.outputs.key }}-${{ inputs.os || '27' }}
       - name: prepare preserved Data seed
         if: inputs.os == '27'
         env:
-          INIT_DATA: ${{ inputs.init_data }}
+          INIT_DATA: ${{ github.event_name == 'push' || inputs.init_data }}
         run: |
           python3 - <<'PY'
           import hashlib, json, os, pathlib, urllib.request
-          inputs = json.loads(pathlib.Path(os.environ['GITHUB_EVENT_PATH']).read_text())['inputs']
+          inputs = json.loads(pathlib.Path(os.environ['GITHUB_EVENT_PATH']).read_text()).get('inputs', {})
           path = pathlib.Path('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr')
           url, digest = inputs.get('data_seed_url', ''), inputs.get('data_seed_sha256', '').lower()
           if url:
@@ -144,7 +148,7 @@ jobs:
           UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
           GITHUB_TOKEN: ${{ github.token }}
           INIT_DATA: ${{ inputs.init_data }}
-          OS_PROFILE: ${{ inputs.os }}
+          OS_PROFILE: ${{ inputs.os || '27' }}
         run: |
           args=(--os "$OS_PROFILE" --uefi ../uefi-sheng)
           if [ "$OS_PROFILE" = 27 ] && [ "$INIT_DATA" = true ]; then
@@ -152,7 +156,7 @@ jobs:
           fi
           scripts/package.sh "${args[@]}"
       - name: runtime diagnostics
-        if: failure() && inputs.os == '27'
+        if: failure() && (github.event_name == 'push' || inputs.os == '27')
         run: |
           log=UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/logs/runtime.log
           if [ -f "$log" ]; then
@@ -163,7 +167,7 @@ jobs:
             find UniXNU/out/sheng -name runtime.log -print
           fi
       - uses: actions/cache/save@v4
-        if: always() && inputs.os == '27' && steps.data-cache.outputs.cache-hit != 'true' && hashFiles('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr') != ''
+        if: always() && (github.event_name == 'push' || inputs.os == '27') && steps.data-cache.outputs.cache-hit != 'true' && hashFiles('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr') != ''
         with:
           path: |
             UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr
@@ -173,7 +177,7 @@ jobs:
         if: always() && inputs.os == '27' && hashFiles('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: installation-seed-${{ inputs.os }}
+          name: installation-seed-${{ inputs.os || '27' }}
           retention-days: 1
           path: |
             UniXNU/out/sheng/*/*/runtime/data.dbr
@@ -181,7 +185,7 @@ jobs:
       - name: images
         uses: actions/upload-artifact@v4
         with:
-          name: images-${{ inputs.os }}
+          name: images-${{ inputs.os || '27' }}
           retention-days: 1
           if-no-files-found: error
           path: |
