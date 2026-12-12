@@ -6,6 +6,7 @@ name: package
 # artifacts belong to one device alone: download them, then delete the run.
 # The PAC step keeps outlined Rust tail-call classification bounded to x0-x28.
 # The selected startup patch retains the panic record hook in debug.c.
+# The board stages QcomGeniSpi for the owned touch transport build.
 
 on:
   push:
