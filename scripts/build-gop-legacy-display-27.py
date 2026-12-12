@@ -537,11 +537,7 @@ for stem, extra in [('CpuFreqProbe', ()), ('ThermalProbe', ()), ('BoardClock', (
                                                         'kits/Sm8550Platform') for x in ('-I', str(ROOT / d))))]:
     source = KITS / (stem + '.cpp')
     if stem == 'KeyboardProbe' and not MACOS:
-        text = source.read_text()
-        guard = '#if defined(XNU_TARGET_OS_OSX) && XNU_TARGET_OS_OSX'
-        guarded = '#if defined(XNU_TARGET_OS_OSX) && XNU_TARGET_OS_OSX && defined(__ENVIRONMENT_MAC_OS_X_VERSION_MIN_REQUIRED__)'
-        require(text.count(guard) == 1, 'KeyboardProbe macOS constant-section guard')
-        source.write_text(text.replace(guard, guarded))
+        extra += ('-U', 'XNU_TARGET_OS_OSX')
     compile_cpp(source, board_dir / (stem + '.o'), extra)
     board_objects.append(board_dir / (stem + '.o'))
 for stem, extra in [('WifiNet', ('-I', str(WIFI / 'include'))), ('AppleARMBacklight', ()), ('ShengBattery', ()), ('ShengAudioService', ()), ('ThermalLevel', ())]:
