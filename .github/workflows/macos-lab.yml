@@ -146,6 +146,18 @@ jobs:
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/.cache/xnu-work
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/.cache/fakeroot
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/build/xnu
+      - name: Prepare locked Wi-Fi userspace sources
+        run: |
+          python3 - <<'PYTHON'
+          import pathlib
+          path = pathlib.Path("device/drivers/Ath12kWifi/tools/fetch-sources.py")
+          script = path.read_text()
+          old = '    revision = git(directory, "rev-parse", "HEAD")\n    if revision != source["commit"]:\n        raise SystemExit'
+          new = '    revision = git(directory, "rev-parse", "HEAD")\n    if revision != source["commit"]:\n        git(directory, "fetch", "--depth", "100", "origin", source["ref"])\n        git(directory, "fetch", "--depth", "1", "origin", source["commit"])\n        git(directory, "checkout", "--detach", source["commit"])\n        revision = git(directory, "rev-parse", "HEAD")\n    if revision != source["commit"]:\n        raise SystemExit'
+          if script.count(old) != 1:
+              raise SystemExit("Expected one locked-revision guard in fetch-sources.py")
+          path.write_text(script.replace(old, new))
+          PYTHON
       - name: Prepare installation
         working-directory: UniXNU
         run: |
