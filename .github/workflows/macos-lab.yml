@@ -152,11 +152,19 @@ jobs:
           import pathlib
           path = pathlib.Path("device/drivers/Ath12kWifi/tools/fetch-sources.py")
           script = path.read_text()
-          old = '    revision = git(directory, "rev-parse", "HEAD")\n    if revision != source["commit"]:\n        raise SystemExit'
-          new = '    revision = git(directory, "rev-parse", "HEAD")\n    if revision != source["commit"]:\n        git(directory, "fetch", "--depth", "100", "origin", source["ref"])\n        git(directory, "fetch", "--depth", "1", "origin", source["commit"])\n        git(directory, "checkout", "--detach", source["commit"])\n        revision = git(directory, "rev-parse", "HEAD")\n    if revision != source["commit"]:\n        raise SystemExit'
-          if script.count(old) != 1:
-              raise SystemExit("Expected one locked-revision guard in fetch-sources.py")
-          path.write_text(script.replace(old, new))
+          start = script.index('    revision = git(directory, "rev-parse", "HEAD")')
+          end = script.index('    paths = [path.strip("/")', start)
+          replacement = """    revision = git(directory, "rev-parse", "HEAD")
+              if revision != source["commit"]:
+                  git(directory, "fetch", "--depth", "100", "origin", source["ref"])
+                  git(directory, "fetch", "--depth", "1", "origin", source["commit"])
+                  git(directory, "checkout", "--detach", source["commit"])
+                  revision = git(directory, "rev-parse", "HEAD")
+              if revision != source["commit"]:
+                  raise SystemExit(f"{name}: expected {source['commit']}, found {revision}; preserve the existing checkout and select the locked source")
+          """
+          script = script[:start] + replacement + script[end:]
+          path.write_text(script)
           PYTHON
       - name: Prepare installation
         working-directory: UniXNU
