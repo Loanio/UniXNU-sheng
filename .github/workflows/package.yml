@@ -10,6 +10,7 @@ name: package
 # The GOP archive builder clears the macOS target macro while compiling KeyboardProbe for iPadOS.
 # The iPadOS build omits the clamshell log constant used exclusively by the macOS power-manager path.
 # The GOP builder also gates sleep/wake notification helpers to macOS, where the root-domain API is present.
+# Its iPadOS archive supplies zero-state fallbacks for optional arm64e imports absent from that profile.
 
 on:
   push:
