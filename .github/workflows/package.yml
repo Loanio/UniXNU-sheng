@@ -182,6 +182,18 @@ jobs:
           if updated.count(old_data_placement) != 1:
               raise SystemExit("Expected one native __DATA placement")
           updated = updated.replace(old_data_placement, "        self.reserve('__DATA', self.hole('__DATA', self.segment('__DATA')['size']))")
+          occupied_anchor = "        self.occupied = []"
+          occupied_append = "                    self.occupied.append((segment['va'], segment['va'] + segment['size']))"
+          if updated.count(occupied_anchor) != 1 or updated.count(occupied_append) != 1:
+              raise SystemExit("Expected one fileset occupied-range collection")
+          updated = updated.replace(occupied_anchor, occupied_anchor + "\\n        self.occupied_details = []")
+          updated = updated.replace(occupied_append, occupied_append + "\\n                    self.occupied_details.append((segment['va'], segment['va'] + segment['size'], name, segment['name']))")
+          old_no_room = "        raise ValueError(f'No room for {size:#x} bytes in {root_name}: the largest free run is {largest:#x} bytes')"
+          detailed_no_room = """        blockers = ','.join(f'{owner}:{segment}={begin:#x}-{end:#x}' for begin, end, owner, segment in self.occupied_details if begin < limit and end > root['va'])
+          raise ValueError(f'No room for {size:#x} bytes in {root_name}: the largest free run is {largest:#x} bytes; blockers={blockers[:5000]}')"""
+          if updated.count(old_no_room) != 1:
+              raise SystemExit("Expected one fileset hole capacity guard")
+          updated = updated.replace(old_no_room, detailed_no_room)
           path.write_text(updated)
           build_script = pathlib.Path("scripts/build-xnu-4k-baseline.sh")
           build = build_script.read_text()
