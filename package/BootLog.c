@@ -405,9 +405,11 @@ extern volatile uint32_t sheng_edge_cross_type_steals[2] __attribute__((weak_imp
 extern uint64_t cs_native4k_read_ticks __attribute__((weak_import)), cs_native4k_hash_ticks __attribute__((weak_import)),
   cs_native4k_bytes __attribute__((weak_import));
 extern unsigned long cs_native4k_ready_blobs __attribute__((weak_import));
-extern uint64_t cs_native4k_digest_wall[2] __attribute__((weak_import)), cs_native4k_digest_cpu[2] __attribute__((weak_import)),
-  cs_native4k_digest_bytes[2] __attribute__((weak_import)), cs_native4k_chunk_ticks __attribute__((weak_import)),
-  cs_native4k_record_ticks __attribute__((weak_import));
+extern uint64_t cs_native4k_digest_wall[2] __attribute__((weak_import));
+extern uint64_t cs_native4k_digest_cpu[2] __attribute__((weak_import));
+extern uint64_t cs_native4k_digest_bytes[2] __attribute__((weak_import));
+extern uint64_t cs_native4k_chunk_ticks __attribute__((weak_import));
+extern uint64_t cs_native4k_record_ticks __attribute__((weak_import));
 extern unsigned long cs_native4k_chunks_made __attribute__((weak_import));
 extern volatile uint32_t sheng_edge_idle_beside_queued[2][8] __attribute__((weak_import));
 extern volatile uint32_t native_touch_cost[9] __attribute__((weak_import));
