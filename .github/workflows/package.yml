@@ -181,7 +181,19 @@ jobs:
           old_data_placement = "        self.reserve('__DATA', self.roots['__DATA']['va'])"
           if updated.count(old_data_placement) != 1:
               raise SystemExit("Expected one native __DATA placement")
-          updated = updated.replace(old_data_placement, "        self.reserve('__DATA', self.hole('__DATA', self.segment('__DATA')['size']))")
+          data_placement = [
+              "        data_root = self.roots['__DATA']",
+              "        movable_roots = sorted((n for n in ('__KLDDATA', '__BOOTDATA') if n in self.roots), key=lambda n: self.roots[n]['va'])",
+              "        for name in movable_roots:",
+              "            extra = self.roots[name]",
+              "            if data_root['va'] + data_root['size'] == extra['va']:",
+              "                if (data_root.get('initprot'), data_root.get('maxprot')) != (extra.get('initprot'), extra.get('maxprot')):",
+              "                    raise ValueError(f'Cannot extend __DATA across {name}: protection mismatch')",
+              "                data_root['size'] = extra['va'] + extra['size'] - data_root['va']",
+              "                data_root['filesize'] = max(data_root['filesize'], extra['va'] + extra['filesize'] - data_root['va'])",
+              "        self.reserve('__DATA', self.hole('__DATA', self.segment('__DATA')['size']))",
+          ]
+          updated = updated.replace(old_data_placement, chr(10).join(data_placement))
           occupied_anchor = "        self.occupied = []"
           occupied_append = "                    self.occupied.append((segment['va'], segment['va'] + segment['size']))"
           if updated.count(occupied_anchor) != 1 or updated.count(occupied_append) != 1:
@@ -190,7 +202,7 @@ jobs:
           updated = updated.replace(occupied_append, occupied_append + chr(10) + "                    self.occupied_details.append((segment['va'], segment['va'] + segment['size'], name, segment['name']))")
           old_no_room = "        raise ValueError(f'No room for {size:#x} bytes in {root_name}: the largest free run is {largest:#x} bytes')"
           detailed_no_room = """        blockers = ','.join(f'{owner}:{segment}={begin:#x}-{end:#x}' for begin, end, owner, segment in self.occupied_details if begin < limit and end > root['va'])
-                  raise ValueError(f'No room for {size:#x} bytes in {root_name}: the largest free run is {largest:#x} bytes; blockers={blockers[:5000]}')"""
+                  raise ValueError(f'No room for {size:#x} bytes in {root_name}: the largest free run is {largest:#x} bytes; root={root['va']:#x}-{limit:#x}; blockers={blockers[:5000]}')"""
           if updated.count(old_no_room) != 1:
               raise SystemExit("Expected one fileset hole capacity guard")
           updated = updated.replace(old_no_room, detailed_no_room)
