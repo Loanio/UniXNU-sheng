@@ -191,9 +191,59 @@ jobs:
               "                    raise ValueError(f'Cannot extend __DATA across {name}: protection mismatch')",
               "                data_root['size'] = extra['va'] + extra['size'] - data_root['va']",
               "                data_root['filesize'] = max(data_root['filesize'], extra['va'] + extra['filesize'] - data_root['va'])",
-              "        self.reserve('__DATA', self.hole('__DATA', self.segment('__DATA')['size']))",
+              "        self.native_data_host = None",
+              "        try:",
+              "            data_address = self.hole('__DATA', self.segment('__DATA')['size'])",
+              "        except ValueError as error:",
+              "            if not str(error).startswith('No room for '):",
+              "                raise",
+              "            data_protection = (self.segment('__DATA').get('initprot'), self.segment('__DATA').get('maxprot'))",
+              "            candidates = [name for name in ('__KLDDATA', '__BOOTDATA')",
+              "                          if name in self.roots and self.roots[name]['size']",
+              "                          and (self.roots[name].get('initprot'), self.roots[name].get('maxprot')) == data_protection]",
+              "            if not candidates:",
+              "                available = {name: (root.get('initprot'), root.get('maxprot'), root.get('size'))",
+              "                             for name, root in self.roots.items() if name in ('__KLDDATA', '__BOOTDATA')}",
+              "                raise ValueError(f'No __DATA hole and no relocatable data root with matching protections {data_protection}: {available}') from error",
+              "            self.native_data_host = candidates[0]",
+              "            data_address = None",
+              "        if data_address is not None:",
+              "            self.reserve('__DATA', data_address)",
           ]
           updated = updated.replace(old_data_placement, chr(10).join(data_placement))
+          root_placement = """        for name in ('__KLDDATA', '__BOOTDATA'):
+              segment = self.segment(name)
+              address = self.allocate(segment['size'])
+              self.reserve(name, address)
+              self.roots[name] = dict(segment, va=address, fileoff=address-cache.base,
+                                      filesize=segment['size'])"""
+          root_replacement = """        for name in ('__KLDDATA', '__BOOTDATA'):
+              segment = self.segment(name)
+              if getattr(self, 'native_data_host', None) == name:
+                  root = self.roots[name]
+                  data = self.segment('__DATA')
+                  data_protection = (data.get('initprot'), data.get('maxprot'))
+                  root_protection = (root.get('initprot'), root.get('maxprot'))
+                  if root_protection != data_protection:
+                      raise ValueError(f'Cannot place native __DATA in {name}: root protections {root_protection}, native protections {data_protection}')
+                  data_offset = align(segment['size'])
+                  data_extent = align(data['size'])
+                  mapped_size = data_offset + data_extent
+                  address = self.allocate(mapped_size)
+                  self.reserve(name, address)
+                  self.roots[name] = dict(segment, va=address, fileoff=address-cache.base,
+                                          size=mapped_size, filesize=mapped_size,
+                                          initprot=root.get('initprot'), maxprot=root.get('maxprot'))
+                  self.reserve('__DATA', address + data_offset)
+              else:
+                  address = self.allocate(segment['size'])
+                  self.reserve(name, address)
+                  self.roots[name] = dict(segment, va=address, fileoff=address-cache.base,
+                                          filesize=segment['size'])"""
+          if updated.count(root_placement) != 1:
+              raise SystemExit(f"Expected one root placement block, found {updated.count(root_placement)}")
+          updated = updated.replace(root_placement, root_replacement)
+          occupied_anchor = "        self.occupied = []"
           occupied_anchor = "        self.occupied = []"
           occupied_append = "                    self.occupied.append((segment['va'], segment['va'] + segment['size']))"
           if updated.count(occupied_anchor) != 1 or updated.count(occupied_append) != 1:
