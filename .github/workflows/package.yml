@@ -203,7 +203,7 @@ addition = " " + chr(92) + chr(10) + "\t-Wl,-dead_strip,-no_dead_strip_inits_and
 source = source[:start] + block.replace(anchor, anchor + addition) + source[end:]
 path.write_text(source)
 PATCH"""
-          replacement = needle.splitlines()[0] + "\\n" + patch + "\\n" + needle.splitlines()[1]
+          replacement = needle.splitlines()[0] + chr(10) + patch + chr(10) + needle.splitlines()[1]
           build_script.write_text(build.replace(needle, replacement))
           PY
       - name: package
