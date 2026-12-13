@@ -541,7 +541,7 @@ for stem, extra in [('CpuFreqProbe', ()), ('ThermalProbe', ()), ('BoardClock', (
         declarations = [i for i, line in enumerate(lines) if line.startswith('static const char kClamshellLog[] KEYBOARD_CONST =')]
         require(len(declarations) == 1, 'KeyboardProbe clamshell log declaration')
         lines.pop(declarations[0])
-        source.write_text('\\n'.join(lines) + '\\n')
+        source.write_text('\n'.join(lines) + '\n')
         extra += ('-U', 'XNU_TARGET_OS_OSX')
     compile_cpp(source, board_dir / (stem + '.o'), extra)
     board_objects.append(board_dir / (stem + '.o'))
