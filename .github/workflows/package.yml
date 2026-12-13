@@ -186,23 +186,23 @@ jobs:
           build_script = pathlib.Path("scripts/build-xnu-4k-baseline.sh")
           build = build_script.read_text()
           needle = """EXTRA_CFLAGS="$EXTRA_CFLAGS -DXNU_BOOT_PROGRESS=$BOOT_PROGRESS"
-make -C .cache/xnu-work"""
+          make -C .cache/xnu-work"""
           if build.count(needle) != 1:
               raise SystemExit("Expected one native kernel make invocation")
           patch = """python3 - <<'PATCH'
-from pathlib import Path
-path = Path(".cache/xnu-work/makedefs/MakeInc.def")
-source = path.read_text()
-start = source.index("LDFLAGS_KERNEL_DEVELOPMENTARM64")
-end = source.index("LDFLAGS_KERNEL_ONLY_CONFIG_DEVELOPMENTARM64", start)
-block = source[start:end]
-anchor = "$(LDFLAGS_NOSTRIP_FLAG)"
-if block.count(anchor) != 1:
-    raise SystemExit("Expected one Development arm64 linker flag block")
-addition = " " + chr(92) + chr(10) + "\t-Wl,-dead_strip,-no_dead_strip_inits_and_terms"
-source = source[:start] + block.replace(anchor, anchor + addition) + source[end:]
-path.write_text(source)
-PATCH"""
+          from pathlib import Path
+          path = Path(".cache/xnu-work/makedefs/MakeInc.def")
+          source = path.read_text()
+          start = source.index("LDFLAGS_KERNEL_DEVELOPMENTARM64")
+          end = source.index("LDFLAGS_KERNEL_ONLY_CONFIG_DEVELOPMENTARM64", start)
+          block = source[start:end]
+          anchor = "$(LDFLAGS_NOSTRIP_FLAG)"
+          if block.count(anchor) != 1:
+              raise SystemExit("Expected one Development arm64 linker flag block")
+          addition = " " + chr(92) + chr(10) + "\t-Wl,-dead_strip,-no_dead_strip_inits_and_terms"
+          source = source[:start] + block.replace(anchor, anchor + addition) + source[end:]
+          path.write_text(source)
+          PATCH"""
           replacement = needle.splitlines()[0] + chr(10) + patch + chr(10) + needle.splitlines()[1]
           build_script.write_text(build.replace(needle, replacement))
           PY
