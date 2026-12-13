@@ -173,7 +173,7 @@ jobs:
           path = pathlib.Path("kits/XnuPrelink/fileset_layout.py")
           source = path.read_text()
           old = """        if code_end > self.roots['__DATA']['va']:
-              raise ValueError('Native code would collide with collection data')"""
+            raise ValueError('Native code would collide with collection data')"""
           new = """        data_start = self.roots['__DATA']['va']
           required = code_end - code['va']
           available = data_start - code['va']
