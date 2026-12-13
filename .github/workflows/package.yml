@@ -185,9 +185,26 @@ jobs:
           path.write_text(updated)
           build_script = pathlib.Path("scripts/build-xnu-4k-baseline.sh")
           build = build_script.read_text()
-          if build.count("BUILD_LTO=0") != 1:
-              raise SystemExit("Expected one XNU LTO build setting")
-          build_script.write_text(build.replace("BUILD_LTO=0", "BUILD_LTO=1"))
+          needle = 'EXTRA_CFLAGS="$EXTRA_CFLAGS -DXNU_BOOT_PROGRESS=$BOOT_PROGRESS"\\nmake -C .cache/xnu-work'
+          if build.count(needle) != 1:
+              raise SystemExit("Expected one native kernel make invocation")
+          patch = """python3 - <<'PATCH'
+          from pathlib import Path
+          path = Path(".cache/xnu-work/makedefs/MakeInc.def")
+          source = path.read_text()
+          start = source.index("LDFLAGS_KERNEL_DEVELOPMENTARM64")
+          end = source.index("LDFLAGS_KERNEL_ONLY_CONFIG_DEVELOPMENTARM64", start)
+          block = source[start:end]
+          anchor = "$(LDFLAGS_NOSTRIP_FLAG)"
+          if block.count(anchor) != 1:
+              raise SystemExit("Expected one Development arm64 linker flag block")
+          addition = " " + chr(92) + "\\n\\t-Wl,-dead_strip,-no_dead_strip_inits_and_terms"
+          source = source[:start] + block.replace(anchor, anchor + addition) + source[end:]
+          path.write_text(source)
+          PATCH
+          """
+          build = build.replace(needle, needle.split("\\n")[0] + "\\n" + patch + "make -C .cache/xnu-work")
+          build_script.write_text(build)
           PY
       - name: package
         working-directory: device
@@ -196,7 +213,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           INIT_DATA: ${{ github.event_name == 'push' || inputs.init_data }}
           OS_PROFILE: ${{ inputs.os || '27' }}
-          XNU_EXTRA_CFLAGS: -Oz
+          XNU_EXTRA_CFLAGS: -Oz -fdata-sections
         run: |
           args=(--os "$OS_PROFILE" --uefi ../uefi-sheng)
           if [ "$OS_PROFILE" = 27 ] && [ "$INIT_DATA" = true ]; then
