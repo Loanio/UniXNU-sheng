@@ -178,6 +178,10 @@ jobs:
           updated, count = pattern.subn(lambda match: message, source)
           if count != 1:
               raise SystemExit(f"Expected one fileset layout capacity guard, found {count}")
+          old_data_placement = "        self.reserve('__DATA', self.roots['__DATA']['va'])"
+          if updated.count(old_data_placement) != 1:
+              raise SystemExit("Expected one native __DATA placement")
+          updated = updated.replace(old_data_placement, "        self.reserve('__DATA', self.hole('__DATA', self.segment('__DATA')['size']))")
           path.write_text(updated)
           PY
       - name: package
