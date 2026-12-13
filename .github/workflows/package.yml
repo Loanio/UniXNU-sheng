@@ -183,6 +183,11 @@ jobs:
               raise SystemExit("Expected one native __DATA placement")
           updated = updated.replace(old_data_placement, "        self.reserve('__DATA', self.hole('__DATA', self.segment('__DATA')['size']))")
           path.write_text(updated)
+          build_script = pathlib.Path("scripts/build-xnu-4k-baseline.sh")
+          build = build_script.read_text()
+          if build.count("BUILD_LTO=0") != 1:
+              raise SystemExit("Expected one XNU LTO build setting")
+          build_script.write_text(build.replace("BUILD_LTO=0", "BUILD_LTO=1"))
           PY
       - name: package
         working-directory: device
