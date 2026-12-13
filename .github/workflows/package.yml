@@ -213,7 +213,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           INIT_DATA: ${{ github.event_name == 'push' || inputs.init_data }}
           OS_PROFILE: ${{ inputs.os || '27' }}
-          XNU_EXTRA_CFLAGS: -Oz -fdata-sections -DDEBUG=0
+          XNU_EXTRA_CFLAGS: -Oz -fdata-sections -DDEVELOPMENT=0 -DDEBUG=0
         run: |
           args=(--os "$OS_PROFILE" --uefi ../uefi-sheng)
           if [ "$OS_PROFILE" = 27 ] && [ "$INIT_DATA" = true ]; then
