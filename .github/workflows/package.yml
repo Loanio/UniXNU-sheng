@@ -170,20 +170,15 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib
+          import re
           path = pathlib.Path("kits/XnuPrelink/fileset_layout.py")
           source = path.read_text()
-          old = """        if code_end > self.roots['__DATA']['va']:
-            raise ValueError('Native code would collide with collection data')"""
-          new = """        data_start = self.roots['__DATA']['va']
-          required = code_end - code['va']
-          available = data_start - code['va']
-          native_text_exec = self.segment('__TEXT_EXEC')['size']
-          native_kld = self.segment('__KLD')['size']
-          if code_end > data_start:
-              raise ValueError(f'Native code would collide with collection data: code_end={code_end:#x}, data_start={data_start:#x}, required={required:#x}, available={available:#x}, retained_end={end_kept:#x}, native_text_exec={native_text_exec:#x}, native_kld={native_kld:#x}')"""
-          if source.count(old) != 1:
-              raise SystemExit("Expected one fileset layout capacity guard")
-          path.write_text(source.replace(old, new))
+          pattern = re.compile(r"raise ValueError\(['\"]Native code would collide with collection data['\"]\)")
+          message = "raise ValueError(f'Native code would collide with collection data: code_end={code_end:#x}, data_start={self.roots[\"__DATA\"][\"va\"]:#x}, retained_end={end_kept:#x}, native_text_exec={self.segment(\"__TEXT_EXEC\")[\"size\"]:#x}, native_kld={self.segment(\"__KLD\")[\"size\"]:#x}')"
+          updated, count = pattern.subn(lambda match: message, source)
+          if count != 1:
+              raise SystemExit(f"Expected one fileset layout capacity guard, found {count}")
+          path.write_text(updated)
           PY
       - name: package
         working-directory: device
