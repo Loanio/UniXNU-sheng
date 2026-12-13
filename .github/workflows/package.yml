@@ -9,6 +9,7 @@ name: package
 # The board stages QcomGeniSpi for the owned touch transport build.
 # The GOP archive builder clears the macOS target macro while compiling KeyboardProbe for iPadOS.
 # The iPadOS build omits the clamshell log constant used exclusively by the macOS power-manager path.
+# The GOP builder also gates sleep/wake notification helpers to macOS, where the root-domain API is present.
 
 on:
   push:
