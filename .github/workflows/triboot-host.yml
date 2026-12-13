@@ -1,0 +1,28 @@
+name: triboot-host
+
+on:
+  push:
+    branches: [triboot-sheng]
+    paths:
+      - "scripts/triboot.py"
+      - ".github/workflows/triboot-host.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-cli:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile CLI
+        run: python -m py_compile scripts/triboot.py
+      - name: Run offline arithmetic checks
+        run: python scripts/triboot.py test
+      - name: Emit capacity plan
+        run: python scripts/triboot.py plan
