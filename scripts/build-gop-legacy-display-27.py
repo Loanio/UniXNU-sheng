@@ -563,6 +563,7 @@ compat_source = None
 if not MACOS:
     compat_source = board_dir / 'PlatformCompat.cpp'
     compat_source.write_text(
+        '#include <stdint.h>\n'
         'extern "C" {\n'
         'volatile uint32_t native_aes_registered = 0;\n'
         'volatile uint32_t native_aes_fairplay_key_uses = 0;\n'
