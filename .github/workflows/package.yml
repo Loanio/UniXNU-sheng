@@ -190,7 +190,7 @@ jobs:
           updated = updated.replace(occupied_append, occupied_append + chr(10) + "                    self.occupied_details.append((segment['va'], segment['va'] + segment['size'], name, segment['name']))")
           old_no_room = "        raise ValueError(f'No room for {size:#x} bytes in {root_name}: the largest free run is {largest:#x} bytes')"
           detailed_no_room = """        blockers = ','.join(f'{owner}:{segment}={begin:#x}-{end:#x}' for begin, end, owner, segment in self.occupied_details if begin < limit and end > root['va'])
-        raise ValueError(f'No room for {size:#x} bytes in {root_name}: the largest free run is {largest:#x} bytes; blockers={blockers[:5000]}')"""
+                  raise ValueError(f'No room for {size:#x} bytes in {root_name}: the largest free run is {largest:#x} bytes; blockers={blockers[:5000]}')"""
           if updated.count(old_no_room) != 1:
               raise SystemExit("Expected one fileset hole capacity guard")
           updated = updated.replace(old_no_room, detailed_no_room)
