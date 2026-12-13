@@ -13,6 +13,7 @@ name: package
 # Its iPadOS archive supplies zero-state fallbacks for optional arm64e imports absent from that profile.
 # The iPadOS 27 patch series adds the XNU descriptor-close callback used by the Adreno physical-page pool.
 # BootLog declares optional native4k counters individually for source-storage weak fallback generation.
+# Recursive checkout preserves the complete sheng device tree and its pinned driver submodules.
 
 on:
   push:
