@@ -186,8 +186,8 @@ jobs:
           occupied_append = "                    self.occupied.append((segment['va'], segment['va'] + segment['size']))"
           if updated.count(occupied_anchor) != 1 or updated.count(occupied_append) != 1:
               raise SystemExit("Expected one fileset occupied-range collection")
-          updated = updated.replace(occupied_anchor, occupied_anchor + "\\n        self.occupied_details = []")
-          updated = updated.replace(occupied_append, occupied_append + "\\n                    self.occupied_details.append((segment['va'], segment['va'] + segment['size'], name, segment['name']))")
+          updated = updated.replace(occupied_anchor, occupied_anchor + chr(10) + "        self.occupied_details = []")
+          updated = updated.replace(occupied_append, occupied_append + chr(10) + "                    self.occupied_details.append((segment['va'], segment['va'] + segment['size'], name, segment['name']))")
           old_no_room = "        raise ValueError(f'No room for {size:#x} bytes in {root_name}: the largest free run is {largest:#x} bytes')"
           detailed_no_room = """        blockers = ','.join(f'{owner}:{segment}={begin:#x}-{end:#x}' for begin, end, owner, segment in self.occupied_details if begin < limit and end > root['va'])
           raise ValueError(f'No room for {size:#x} bytes in {root_name}: the largest free run is {largest:#x} bytes; blockers={blockers[:5000]}')"""
