@@ -543,6 +543,20 @@ for stem, extra in [('CpuFreqProbe', ()), ('ThermalProbe', ()), ('BoardClock', (
         lines.pop(declarations[0])
         source.write_text('\n'.join(lines) + '\n')
         extra += ('-U', 'XNU_TARGET_OS_OSX')
+    if stem == 'ShengSleep' and not MACOS:
+        lines = source.read_text().splitlines()
+        constant = [i for i, line in enumerate(lines) if line.startswith('constexpr IOOptionBits kWakeEventSource =')]
+        require(len(constant) == 1, 'ShengSleep wake event source constant')
+        lines[constant[0]:constant[0] + 1] = ['#if defined(XNU_TARGET_OS_OSX) && XNU_TARGET_OS_OSX', lines[constant[0]], '#endif']
+        text = '\\n'.join(lines) + '\\n'
+        helper = 'bool lidArmed() {return &native_keyboard_stats && native_keyboard_stats[0] >= 5;}'
+        sleep_interest = '#if defined(XNU_TARGET_OS_OSX) && XNU_TARGET_OS_OSX\\nIOReturn sleepWake'
+        require(text.count(helper) == 1 and text.count(sleep_interest) == 1, 'ShengSleep macOS sleep notification helpers')
+        start = text.index(helper)
+        end = text.index(sleep_interest, start)
+        block = text[start:end].rstrip()
+        text = text[:start] + '#if defined(XNU_TARGET_OS_OSX) && XNU_TARGET_OS_OSX\\n' + block + '\\n#endif\\n\\n' + text[end:]
+        source.write_text(text)
     compile_cpp(source, board_dir / (stem + '.o'), extra)
     board_objects.append(board_dir / (stem + '.o'))
 for stem, extra in [('WifiNet', ('-I', str(WIFI / 'include'))), ('AppleARMBacklight', ()), ('ShengBattery', ()), ('ShengAudioService', ()), ('ThermalLevel', ())]:
