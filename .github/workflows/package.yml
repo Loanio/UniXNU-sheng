@@ -8,6 +8,7 @@ name: package
 # The selected startup patch retains the panic record hook in debug.c.
 # The board stages QcomGeniSpi for the owned touch transport build.
 # The GOP archive builder clears the macOS target macro while compiling KeyboardProbe for iPadOS.
+# The iPadOS build omits the clamshell log constant used exclusively by the macOS power-manager path.
 
 on:
   push:
