@@ -559,6 +559,24 @@ for stem, extra in [('CpuFreqProbe', ()), ('ThermalProbe', ()), ('BoardClock', (
         source.write_text(text)
     compile_cpp(source, board_dir / (stem + '.o'), extra)
     board_objects.append(board_dir / (stem + '.o'))
+compat_source = None
+if not MACOS:
+    compat_source = board_dir / 'PlatformCompat.cpp'
+    compat_source.write_text(
+        'extern "C" {\n'
+        'volatile uint32_t native_aes_registered = 0;\n'
+        'volatile uint32_t native_aes_fairplay_key_uses = 0;\n'
+        'volatile uint32_t native_aes_nonce_key_uses = 0;\n'
+        'volatile uint32_t native_aes_unsupported_key = 0;\n'
+        'volatile uint32_t native_aes_last_unsupported_selector = 0;\n'
+        'volatile uint32_t native_vmm_hide_hits = 0;\n'
+        'extern const unsigned native_legacy_request_layout[6] = {17, 81, 792, 804, 816, 2624};\n'
+        'void sheng_ethernet_probe(void) {}\n'
+        'void sheng_software_aes_probe(void) {}\n'
+        'bool ml_static_mfree_prepare(uint64_t vaddr, uint64_t size) { (void)vaddr; (void)size; return false; }\n'
+        '}\n')
+    compile_cpp(compat_source, board_dir / 'PlatformCompat.o')
+    board_objects.append(board_dir / 'PlatformCompat.o')
 for stem, extra in [('WifiNet', ('-I', str(WIFI / 'include'))), ('AppleARMBacklight', ()), ('ShengBattery', ()), ('ShengAudioService', ()), ('ThermalLevel', ())]:
     compile_cpp(KITS / (stem + '.cpp'), board_dir / (stem + '.o'), extra)
     run([llvm / 'llvm-objcopy', '--remove-section=__DATA,__mod_init_func', f'--globalize-symbol=__GLOBAL__sub_I_{stem}.cpp',
@@ -916,6 +934,8 @@ sources = [ROOT / 'drivers/GopFramebuffer/NativeLegacyDisplay.cpp', ROOT / 'driv
            ROOT / 'drivers/GopFramebuffer/NativeTimedPresent.h', source,
            ROOT / 'scripts' / ABI_PATH.name, keystore_source, ROOT / 'drivers/AppleKeyStoreState/NativeKeyStoreEvents.cpp',
            ROOT / f'scripts/hid-device-{BUILD}.json', hid_probe]
+if compat_source:
+    sources.append(compat_source)
 sources += [KITS / name for name in ('CpuFreqProbe.cpp', 'CpuFreqSnapshot.h', 'ThermalPolicy.h', 'ThermalProbe.h', 'ThermalProbe.cpp', 'ThermalLevel.h', 'ThermalLevel.cpp', 'GpuPowerProbe.cpp')]
 sources += [KITS / name for name in ('BluetoothProbe.cpp', 'BluetoothFirmware.h', 'BluetoothHciTrace.h', 'WcnPower.h')]
 sources += [ROOT / 'scripts/build-qca-bluetooth.py', BLUETOOTH / 'tools/source-lock.json']
