@@ -73,6 +73,23 @@ jobs:
           path: device
           submodules: recursive
 
+      - name: bind native root to unixnu
+        run: |
+          set -euo pipefail
+          test "$(git -C device/drivers/ShengUfs rev-parse HEAD)" = d9cdb02ce0f9a601224612cbbc791dc71c101801
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("device/drivers/ShengUfs/RootLayout.h")
+          source = path.read_text()
+          before = 'static const char wanted[] = "userdata";'
+          after = 'static const char wanted[] = "unixnu";'
+          if source.count(before) != 1 or after in source:
+              raise SystemExit("Unexpected UFS root selector")
+          path.write_text(source.replace(before, after))
+          PY
+          git -C device/drivers/ShengUfs diff --check
+          git -C device/drivers/ShengUfs diff -- RootLayout.h
+
       - name: resolve refs and build paths
         id: refs
         env:
