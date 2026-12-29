@@ -1,6 +1,5 @@
 name: package
 
-# Package builds can reuse an existing Data seed through the workflow inputs.
 # scripts/package.sh of this repository on a macOS runner, with UniXNU, NativeMetal
 # and uefi-sheng checkouts beside it. Companion commits are pinned in
 # configs/companion-pins.toml so every release tag and main build reproduces its
