@@ -287,14 +287,25 @@ jobs:
           path: UniXNU/.cache/apple-auth-deps
           key: apple-auth-deps-v0.1.3-mbedtls-3.6.2-${{ hashFiles('UniXNU/scripts/apple-auth-compat/anisetted/apple-auth-store-v1-md.patch') }}-${{ inputs.os }}
 
-      - uses: actions/cache/restore@v4
-        id: data-cache
-        if: steps.refs.outputs.uses_seed == 'true'
-        with:
-          path: |
-            ${{ steps.refs.outputs.work_dir }}/runtime/data.dbr
-            ${{ steps.refs.outputs.work_dir }}/runtime/inputs.json
-          key: ${{ steps.seed-key.outputs.key }}-${{ inputs.os }}-${{ steps.refs.outputs.effective_page }}
+      - name: restore original Data seed from VPS
+        if: steps.refs.outputs.uses_seed == 'true' && inputs.os == 'macos'
+        env:
+          SEED_PULL_KEY: ${{ secrets.UNIXNU_SEED_PULL_V102 }}
+          WORK_DIR: ${{ steps.refs.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          test -n "$SEED_PULL_KEY"
+          key=$(mktemp)
+          known=$(mktemp)
+          seed=$(mktemp)
+          trap 'rm -f "$key" "$known" "$seed"' EXIT
+          printf '%s\n' "$SEED_PULL_KEY" > "$key"
+          chmod 600 "$key"
+          printf '%s\n' '47.111.184.220 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmPd1SPHqqHpHu47E+BDD+jDeUkBLi6R62hBHFnF4fF' > "$known"
+          ssh -T -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$known" root@47.111.184.220 > "$seed"
+          echo "b30d0d8b6a5f85b52886b0e67fc6e4c95123dfe0bba6157ea529fb2f0a194af0  $seed" | shasum -a 256 -c -
+          mkdir -p "$WORK_DIR/runtime"
+          mv "$seed" "$WORK_DIR/runtime/data.dbr"
 
       - name: prepare preserved Data seed
         if: steps.refs.outputs.uses_seed == 'true'
@@ -354,32 +365,21 @@ jobs:
           fi
           scripts/package.sh "${args[@]}"
 
-      - uses: actions/cache/save@v4
-        if: always() && steps.refs.outputs.uses_seed == 'true' && steps.data-cache.outputs.cache-hit != 'true' && hashFiles(format('{0}/runtime/data.dbr', steps.refs.outputs.work_dir)) != ''
-        with:
-          path: |
-            ${{ steps.refs.outputs.work_dir }}/runtime/data.dbr
-            ${{ steps.refs.outputs.work_dir }}/runtime/inputs.json
-          key: ${{ steps.seed-key.outputs.key }}-${{ inputs.os }}-${{ steps.refs.outputs.effective_page }}
-
-      - name: installation seed backup
-        if: always() && steps.refs.outputs.uses_seed == 'true' && hashFiles(format('{0}/runtime/data.dbr', steps.refs.outputs.work_dir)) != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: installation-seed-${{ inputs.os }}-${{ steps.refs.outputs.effective_page }}
-          retention-days: 1
-          path: |
-            ${{ steps.refs.outputs.work_dir }}/runtime/data.dbr
-            ${{ steps.refs.outputs.work_dir }}/runtime/inputs.json
+      - name: encrypt build outputs
+        env:
+          ARTIFACT_KEY: ${{ secrets.UNIXNU_ARTIFACT_KEY_V102 }}
+          WORK_DIR: ${{ steps.refs.outputs.work_dir }}
+        run: |
+          set -euo pipefail
+          test -n "$ARTIFACT_KEY"
+          cd "$GITHUB_WORKSPACE/$WORK_DIR"
+          tar -cf - boot/boot*.img payload/payload.img kernel/kernel.macho package.manifest.json |
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:ARTIFACT_KEY -out "$RUNNER_TEMP/sheng-v102.tar.enc"
 
       - name: images
         uses: actions/upload-artifact@v4
         with:
-          name: images-${{ inputs.os }}-${{ steps.refs.outputs.effective_page }}${{ inputs.ram == 'all' && '' || format('-{0}', inputs.ram) }}
+          name: images-macos-16k-16gb-encrypted
           retention-days: 1
           if-no-files-found: error
-          path: |
-            ${{ steps.refs.outputs.work_dir }}/boot/boot*.img
-            ${{ steps.refs.outputs.work_dir }}/payload/payload.img
-            ${{ steps.refs.outputs.work_dir }}/kernel/kernel.macho
-            ${{ steps.refs.outputs.work_dir }}/package.manifest.json
+          path: ${{ runner.temp }}/sheng-v102.tar.enc
